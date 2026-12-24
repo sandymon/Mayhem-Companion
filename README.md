@@ -23,7 +23,24 @@ It sits next to the League client and:
   use). There's an optional setting to do this automatically.
 - Look up any champion by name, even when League isn't running.
 
-## Setup
+## Download
+
+For Windows 10 or 11 (64-bit). Nothing else to install.
+
+1. Get `Mayhem-Companion-win-x64.zip` from the
+   [latest release](https://github.com/sandymon/Mayhem-Companion/releases/latest).
+2. Right-click the zip, choose **Extract All**, and keep the extracted files together. The app doesn't
+   work from inside the zip.
+3. Run `Mayhem Companion.exe`.
+
+The app isn't code-signed, so Windows may show "Windows protected your PC" the first time. If you
+downloaded it from the link above, choose **More info**, then **Run anyway**.
+
+When you get a champion in ARAM: Mayhem, it adds an item set to your in-game shop. To stop that, open
+the settings (gear icon) before you queue. To remove the app, delete its folder and
+`%APPDATA%\mayhem-companion`.
+
+## Run it from the source code
 
 You need [Node.js](https://nodejs.org) 18 or newer.
 
