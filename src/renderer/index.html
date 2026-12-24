@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src https://cdn.metasrc.com data:;">
+  <title>Mayhem Companion</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="titlebar">
+    <span class="logo">M</span>
+    <span class="brand">Mayhem Companion</span>
+  </header>
+
+  <div class="statusbar">
+    <span class="dot" id="clientDot"></span>
+    <span id="clientText">Looking for the League client…</span>
+  </div>
+
+  <div class="toolbar">
+    <input id="search" list="champList" placeholder="Look up a champion…" autocomplete="off" spellcheck="false">
+    <datalist id="champList"></datalist>
+    <button class="icon-btn" id="pinBtn" title="Keep this window on top">
+      <svg viewBox="0 0 24 24"><path d="M14 3l7 7-3 1-4 4 1 5-2 1-4-5-5 5-1-1 5-5-5-4 1-2 5 1 4-4z"/></svg>
+    </button>
+    <button class="icon-btn" id="refreshBtn" title="Reload from metasrc">
+      <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>
+    </button>
+    <button class="icon-btn" id="settingsBtn" title="Settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </div>
+
+  <section class="settings" id="settingsPanel" hidden>
+    <label class="toggle"><input type="checkbox" data-setting="autoImport"><span></span>
+      Add the item set to the shop automatically (ARAM: Mayhem games)</label>
+    <label class="toggle"><input type="checkbox" data-setting="autoSpells"><span></span>
+      Set the recommended summoner spells automatically (Flash stays on your key)</label>
+    <label class="toggle"><input type="checkbox" data-setting="detectAugments"><span></span>
+      Read the augments you're offered in game and mark the best pick</label>
+    <label class="toggle"><input type="checkbox" data-setting="augmentOverlay"><span></span>
+      Show the pick labels on top of the game (Borderless or Windowed mode)</label>
+    <label class="toggle"><input type="checkbox" data-setting="saveAugmentMisses"><span></span>
+      Keep the last 20 screens where reading the augments failed (saved only on this PC, for troubleshooting)</label>
+    <label class="toggle"><input type="checkbox" data-setting="alwaysOnTop"><span></span>
+      Keep this window on top</label>
+    <p class="muted small">Show or hide this window from anywhere with <kbd id="hotkey">Alt+Shift+A</kbd>.</p>
+  </section>
+
+  <div class="banner" id="challengeBanner" hidden>
+    metasrc.com is asking for a quick browser check. Complete it in the window that opened.
+    <button class="link-btn" id="showChallengeBtn">Show it</button>
+  </div>
+
+  <main id="content"></main>
+
+  <div id="toasts"></div>
+
+  <footer>
+    Builds from <a href="https://www.metasrc.com/lol/mayhem/tier-list" target="_blank">METAsrc</a>
+    <span id="footPatch"></span> · Not endorsed by Riot Games
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

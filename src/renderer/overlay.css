@@ -1,0 +1,70 @@
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  background-size: 100% 100%;
+  font: 600 14px/1 "Segoe UI", system-ui, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Label above each offered card's name (never covering the name itself). */
+.label {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px 5px 6px;
+  border-radius: 8px;
+  background: rgba(8, 12, 22, 0.88);
+  border: 1px solid rgba(200, 170, 110, 0.5);
+  color: #ebe4d3;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+  animation: pop 0.18s ease-out;
+}
+.label .sub { font-weight: 400; font-size: 11px; color: #9aa4b8; }
+.label.best {
+  border: 2px solid #3ad29f;
+  background: rgba(6, 30, 24, 0.92);
+  box-shadow: 0 0 18px rgba(58, 210, 159, 0.75), 0 4px 14px rgba(0, 0, 0, 0.6);
+  color: #c9ffe9;
+  font-size: 15px;
+  padding: 6px 12px 6px 7px;
+}
+.label.best .pick { letter-spacing: 1px; }
+.label.weak { opacity: 0.85; }
+
+.tier {
+  display: inline-grid;
+  place-items: center;
+  min-width: 30px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 5px;
+  font-weight: 800;
+  font-size: 14px;
+  color: #0b0f19;
+  background: #8b95aa;
+}
+.t-splus { background: #ff5d6c; }
+.t-s { background: #ff9a3c; }
+.t-a { background: #ffd23f; }
+.t-b { background: #3ad29f; }
+.t-c { background: #4cb8f5; }
+.t-none { background: #4a5368; color: #ebe4d3; }
+
+/* Glowing frame around the best card's name. */
+.ring {
+  position: absolute;
+  border: 2px solid #3ad29f;
+  border-radius: 8px;
+  box-shadow: 0 0 16px rgba(58, 210, 159, 0.8), inset 0 0 10px rgba(58, 210, 159, 0.35);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes pop { from { opacity: 0; transform: translate(-50%, -80%); } }
+@keyframes pulse { 50% { box-shadow: 0 0 26px rgba(58, 210, 159, 1), inset 0 0 14px rgba(58, 210, 159, 0.5); } }
