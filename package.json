@@ -1,18 +1,79 @@
 {
   "name": "mayhem-companion",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Porofessor-style ARAM: Mayhem companion for League of Legends, using builds from metasrc.com",
   "main": "src/main.js",
   "private": true,
   "scripts": {
+    "build:native": "powershell -NoProfile -ExecutionPolicy Bypass -File src/native/build.ps1",
+    "prestart": "npm run build:native",
     "start": "electron .",
+    "test": "node --test \"test/*.test.js\"",
     "test:scrape": "electron . --test-scrape jinx",
     "test:lcu": "electron . --test-lcu",
-    "package": "electron-packager . \"Mayhem Companion\" --platform=win32 --arch=x64 --out=dist --overwrite --icon=build/icon.ico --asar.unpack=**/*.ps1 --ignore=^/dist --ignore=^/create-shortcut\\.ps1 --win32metadata.ProductName=\"Mayhem Companion\" --win32metadata.FileDescription=\"Mayhem Companion\""
+    "package": "npm run build:native && electron-builder --win --publish never"
   },
   "license": "MIT",
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
   "devDependencies": {
-    "@electron/packager": "^20.3.1",
-    "electron": "^45.7.0"
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "author": "sandymon",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sandymon/Mayhem-Companion.git"
+  },
+  "overrides": {
+    "electron-updater": {
+      "semver": "^7.8.6"
+    }
+  },
+  "build": {
+    "appId": "io.github.sandymon.mayhem-companion",
+    "productName": "Mayhem Companion",
+    "copyright": "MIT license",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "!src/native/*.{cs,manifest,ps1}",
+      "build/icon.ico",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "src/ocr/ocr.ps1",
+      "src/native/ScanHelper.exe"
+    ],
+    "electronLanguages": [
+      "en-US"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "Mayhem-Companion-Setup-${version}.${ext}",
+      "shortcutName": "Mayhem Companion",
+      "deleteAppDataOnUninstall": false
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "sandymon",
+      "repo": "Mayhem-Companion"
+    }
   }
 }

@@ -2,7 +2,7 @@
 # It opens the built .exe (npm run package) if there is one, otherwise the app
 # straight from this folder through Electron.
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
-$exe = Join-Path $root 'dist\Mayhem Companion-win32-x64\Mayhem Companion.exe'
+$exe = Join-Path $root 'dist\win-unpacked\Mayhem Companion.exe'
 $electron = Join-Path $root 'node_modules\electron\dist\electron.exe'
 $shell = New-Object -ComObject WScript.Shell
 $link = $shell.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) 'Mayhem Companion.lnk'))

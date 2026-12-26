@@ -63,7 +63,7 @@ html, body {
   border: 2px solid #3ad29f;
   border-radius: 8px;
   box-shadow: 0 0 16px rgba(58, 210, 159, 0.8), inset 0 0 10px rgba(58, 210, 159, 0.35);
-  animation: pulse 1.6s ease-in-out infinite;
+  animation: pulse 1.6s ease-in-out 2; /* then still: a moving glow costs CPU over the game */
 }
 
 @keyframes pop { from { opacity: 0; transform: translate(-50%, -80%); } }

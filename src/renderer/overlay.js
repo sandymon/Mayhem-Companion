@@ -15,7 +15,7 @@ function render(offer) {
   if (offer.debugBackground) document.body.style.backgroundImage = `url("${offer.debugBackground}")`;
 
   for (const a of offer.items) {
-    const r = a.rect;
+    const r = { ...a.rect, y: a.rect.y - (offer.top || 0) }; // the window starts at `top`
     const label = el('div', `label ${a.best ? 'best' : ''} ${!a.tier ? 'weak' : ''}`);
     const tierCls = a.tier ? `t-${a.tier.toLowerCase().replace('+', 'plus')}` : 't-none';
     label.appendChild(el('span', `tier ${tierCls}`, a.tier || '?'));

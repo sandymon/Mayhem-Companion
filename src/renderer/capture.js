@@ -32,6 +32,11 @@ function stopStreams() {
   streams.clear();
 }
 
+// Close every stream but this monitor's.
+function keepStream(displayId) {
+  for (const [id, s] of streams) if (id !== displayId) { s.track.stop(); streams.delete(id); }
+}
+
 // crop: fractions of the frame { x, y, w, h }; maxWidth: downscale the crop to this width.
 async function grabCrop(displayId, crop, maxWidth) {
   const s = streams.get(displayId);
@@ -45,7 +50,8 @@ async function grabCrop(displayId, crop, maxWidth) {
   const sh = Math.round(H * crop.h);
   const scale = Math.min(1, maxWidth / sw);
   const canvas = new OffscreenCanvas(Math.round(sw * scale), Math.round(sh * scale));
-  const ctx = canvas.getContext('2d');
+  // The pixels are only read back, so keep the canvas out of the graphics card's memory.
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(bmp, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
   bmp.close();
@@ -60,4 +66,5 @@ async function grabCrop(displayId, crop, maxWidth) {
 
 window.startStreams = startStreams;
 window.stopStreams = stopStreams;
+window.keepStream = keepStream;
 window.grabCrop = grabCrop;

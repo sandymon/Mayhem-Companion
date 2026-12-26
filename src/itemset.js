@@ -31,6 +31,23 @@ function itemSetUid(championId) {
   return `6d617968-656d-4000-8000-${String(championId).padStart(12, '0')}`;
 }
 
+const OWN_UID = itemSetUid(0).slice(0, 24); // every set this app made starts with this
+
+// League refuses the whole list once it passes 64 KB, and one set per champion played gets
+// there. So the oldest sets made by this app go first, leaving some room for other apps.
+// Sets made by you or by other apps are never removed.
+const MAX_LIST_BYTES = 57000;
+function withItemSet(sets, itemSet) {
+  const next = [itemSet, ...sets.filter((s) => s.uid !== itemSet.uid)];
+  const bytes = () => Buffer.byteLength(JSON.stringify(next));
+  while (bytes() > MAX_LIST_BYTES) {
+    const oldest = next.findLastIndex((s, i) => i > 0 && String(s.uid).startsWith(OWN_UID));
+    if (oldest < 1) break;
+    next.splice(oldest, 1);
+  }
+  return next;
+}
+
 function buildItemSet(champion, build) {
   const entry = (it, count) => ({ id: String(it.itemId), count: count || it.count || 1 });
   const withIds = (list) => list.filter((it) => it && it.itemId);
@@ -76,4 +93,4 @@ function buildItemSet(champion, build) {
   };
 }
 
-module.exports = { buildItemSet, recommendedSpellIds, spellId };
+module.exports = { buildItemSet, withItemSet, recommendedSpellIds, spellId };

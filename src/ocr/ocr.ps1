@@ -35,6 +35,7 @@ if (-not $engine) {
 [Console]::Out.WriteLine((@{ ready = $true; language = $engine.RecognizerLanguage.LanguageTag } | ConvertTo-Json -Compress))
 [Console]::Out.Flush()
 
+$count = 0
 while ($true) {
     $path = [Console]::In.ReadLine()
     if ($null -eq $path -or $path -eq 'exit') { break }
@@ -65,4 +66,6 @@ while ($true) {
         [Console]::Out.WriteLine((@{ ok = $false; error = $_.Exception.Message } | ConvertTo-Json -Compress))
     }
     [Console]::Out.Flush()
+    # The images live outside .NET's own memory, so it doesn't notice they pile up.
+    if (++$count % 20 -eq 0) { [GC]::Collect(); [GC]::WaitForPendingFinalizers() }
 }

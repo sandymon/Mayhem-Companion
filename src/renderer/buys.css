@@ -1,0 +1,32 @@
+/* A small, solid strip over the game: your gold and the next item of the build. */
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px 0 10px;
+  background: #0a1020;
+  border: 1px solid #3a3426;
+  color: #ebe4d3;
+  font: 12px/1.35 "Segoe UI", system-ui, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#icon { width: 44px; height: 44px; border-radius: 6px; border: 1px solid #c8aa6e; box-sizing: border-box; background: #121c32; }
+.line { display: flex; justify-content: space-between; gap: 8px; }
+#name { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#left { color: #a9b2c4; white-space: nowrap; }
+#bar { height: 4px; margin: 4px 0; border-radius: 2px; background: #1f2b44; overflow: hidden; }
+#fill { display: block; height: 100%; background: #c8aa6e; }
+#buy { min-height: 16px; color: #a9b2c4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#buy b { color: #3ad29f; font-weight: 600; }
+.ready #left { color: #3ad29f; font-weight: 600; }
+.ready #fill { background: #3ad29f; }
+#side { text-align: right; }
+#gold { color: #f0d79a; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#gold::after { content: " g"; font-size: 12px; font-weight: 600; }
+#next { display: flex; justify-content: flex-end; gap: 3px; margin-top: 3px; min-height: 20px; }
+#next img { width: 20px; height: 20px; border-radius: 3px; opacity: 0.85; }
+.done #icon, .done #bar { visibility: hidden; }

@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const https = require('https');
 const { EventEmitter } = require('events');
+const { withItemSet } = require('./itemset');
 
 const MAYHEM_MODES = new Set(['KIWI']);
 const MAYHEM_QUEUES = new Set([2400, 2410, 3270, 4400]);
@@ -16,6 +17,19 @@ const DEFAULT_INSTALL_DIRS = process.platform === 'darwin'
   : ['C:/Riot Games/League of Legends', 'D:/Riot Games/League of Legends', 'C:/Program Files/Riot Games/League of Legends'];
 
 let rememberedInstallDir = null;
+
+// Where Riot's launcher says League is installed (one record per installed version of it).
+const RIOT_RECORDS = path.join(process.env.ProgramData || 'C:/ProgramData', 'Riot Games', 'Metadata');
+function recordedInstallDirs(root = RIOT_RECORDS) {
+  try {
+    return fs.readdirSync(root).filter((d) => d.startsWith('league_of_legends.')).map((d) => {
+      try {
+        const m = fs.readFileSync(path.join(root, d, `${d}.product_settings.yaml`), 'utf8').match(/^product_install_full_path:\s*"?(.+?)"?\s*$/m);
+        return m && m[1];
+      } catch { return null; }
+    }).filter(Boolean);
+  } catch { return []; }
+}
 
 function readLockfile(dir) {
   try {
@@ -58,12 +72,19 @@ async function credentialsFromProcess() {
   return { port: Number(port[1]), password: token[1], protocol: 'https' };
 }
 
+// While League runs it keeps a lockfile in its folder. Looking for the process instead means
+// starting PowerShell (0.4 s of CPU), so when the folder is known that's only a rare backup.
+const PROCESS_CHECK_MS = 60 * 1000;
+let nextProcessCheck = 0;
 async function discoverCredentials() {
-  const dirs = [rememberedInstallDir, ...DEFAULT_INSTALL_DIRS].filter(Boolean);
+  const dirs = new Set([rememberedInstallDir, ...recordedInstallDirs(), ...DEFAULT_INSTALL_DIRS].filter(Boolean));
   for (const dir of dirs) {
     const creds = readLockfile(dir);
     if (creds) return creds;
   }
+  if (Date.now() < nextProcessCheck) return null;
+  const known = [...dirs].some((dir) => fs.existsSync(path.join(dir, 'LeagueClient.exe')));
+  nextProcessCheck = known ? Date.now() + PROCESS_CHECK_MS : 0;
   return credentialsFromProcess();
 }
 
@@ -169,6 +190,7 @@ class LeagueWatcher extends EventEmitter {
   }
 
   disconnect() {
+    if (this.client) this.client.agent.destroy();
     this.client = null;
     this.summoner = null;
     this.lastPhase = null;
@@ -181,8 +203,9 @@ class LeagueWatcher extends EventEmitter {
     const client = new LcuClient(creds);
     try {
       const r = await client.request('GET', '/lol-gameflow/v1/gameflow-phase');
-      if (r.status !== 200) return false;
+      if (r.status !== 200) throw new Error(`HTTP ${r.status}`);
     } catch {
+      client.agent.destroy(); // or its kept-alive connection stays open
       return false;
     }
     this.client = client;
@@ -264,6 +287,12 @@ class LeagueWatcher extends EventEmitter {
     return phase === 'ChampSelect' ? 1000 : 2000;
   }
 
+  // Names, prices and recipes of every item, as the client has them.
+  async itemList() {
+    const list = this.client && await this.client.get('/lol-game-data/assets/v1/items.json');
+    return Array.isArray(list) ? list : null;
+  }
+
   // ---- Actions ----
 
   async importItemSet(itemSet) {
@@ -272,11 +301,13 @@ class LeagueWatcher extends EventEmitter {
     const s = this.summoner;
     if (!s || !s.summonerId) throw new Error('Could not read your summoner');
     const url = `/lol-item-sets/v1/item-sets/${s.summonerId}/sets`;
-    const current = (await this.client.get(url)) || { accountId: s.accountId, itemSets: [], timestamp: 0 };
-    const sets = (current.itemSets || []).filter((x) => x.uid !== itemSet.uid);
-    sets.unshift(itemSet);
+    // Saving replaces the whole list, so never save without having read it.
+    const current = await this.client.get(url);
+    if (!current || !Array.isArray(current.itemSets)) throw new Error('Could not read your item sets from League');
+    const sets = withItemSet(current.itemSets, itemSet);
     const body = { accountId: current.accountId || s.accountId, itemSets: sets, timestamp: Date.now() };
     const r = await this.client.request('PUT', url, body);
+    if (r.status === 413) throw new Error('League\'s item set list is full. Delete some sets in the client (Collection > Items)');
     if (r.status < 200 || r.status >= 300) throw new Error(`Item set import failed (HTTP ${r.status})`);
     return true;
   }
@@ -305,4 +336,4 @@ class LeagueWatcher extends EventEmitter {
   }
 }
 
-module.exports = { LeagueWatcher, isMayhemQueue };
+module.exports = { LeagueWatcher, isMayhemQueue, recordedInstallDirs };

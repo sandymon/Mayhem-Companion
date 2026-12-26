@@ -13,6 +13,7 @@ const X = require('./extractors');
 const BASE = 'https://www.metasrc.com/lol/mayhem';
 const PARTITION = 'persist:metasrc';
 const CACHE_TTL_MS = 3 * 60 * 60 * 1000; // builds change once per patch; 3h is plenty
+const IDLE_CLOSE_MS = 2 * 60 * 1000; // close the hidden window (~100 MB) when no page was needed for this long
 const ALLOWED_HOSTS = [/(^|\.)metasrc\.com$/, /^challenges\.cloudflare\.com$/];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -96,14 +97,27 @@ class Metasrc extends EventEmitter {
 
   destroy() {
     this.quitting = true;
+    clearTimeout(this.idleTimer);
     if (this.win && !this.win.isDestroyed()) this.win.destroy();
   }
 
   // Serialize page loads through one hidden window.
   enqueue(fn) {
+    clearTimeout(this.idleTimer);
+    this.queued = (this.queued || 0) + 1;
     const run = this.chain.then(fn, fn);
-    this.chain = run.catch(() => {});
+    this.chain = run.catch(() => {}).then(() => { if (--this.queued === 0) this.closeWhenIdle(); });
     return run;
+  }
+
+  // The next page load opens a new window; cookies and cache are kept in the session.
+  closeWhenIdle() {
+    clearTimeout(this.idleTimer);
+    this.idleTimer = setTimeout(() => {
+      if (this.queued || this.challengeVisible) return;
+      if (this.win && !this.win.isDestroyed()) this.win.destroy();
+      this.win = null;
+    }, IDLE_CLOSE_MS);
   }
 
   async loadAndExtract(url, statusFn, extractFn, { timeoutMs = 30000, challengeTimeoutMs = 180000 } = {}) {

@@ -29,6 +29,8 @@ class OcrWorker {
         stdio: ['pipe', 'pipe', 'pipe'],
       });
       this.proc = proc;
+      const pending = []; // this process's own jobs, so an old one exiting can't touch the new one's
+      this.pending = pending;
       let started = false;
       let stderr = '';
       proc.stderr.on('data', (d) => { stderr += d; });
@@ -40,7 +42,7 @@ class OcrWorker {
           if (msg.ready) { this.language = msg.language; resolve(); } else reject(new Error(msg.error || 'Windows OCR is not available'));
           return;
         }
-        const job = this.pending.shift();
+        const job = pending.shift();
         if (!job) return;
         clearTimeout(job.timer);
         if (msg.ok) job.resolve(msg); else job.reject(new Error(msg.error || 'OCR failed'));
@@ -48,7 +50,8 @@ class OcrWorker {
       proc.on('exit', (code) => {
         const err = new Error(`OCR helper stopped (code ${code}) ${stderr.trim().slice(0, 300)}`);
         if (!started) reject(err);
-        for (const job of this.pending.splice(0)) { clearTimeout(job.timer); job.reject(err); }
+        for (const job of pending.splice(0)) { clearTimeout(job.timer); job.reject(err); }
+        if (this.proc !== proc) return; // already replaced by a newer process
         this.proc = null;
         this.ready = null;
       });
